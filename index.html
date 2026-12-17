@@ -36,7 +36,14 @@ dialog{border:0;border-radius:16px;padding:0;width:min(620px,calc(100% - 24px));
 dialog::backdrop{background:#17130fcc}.modalhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalhead h2{font:normal 22px Georgia,serif;margin:0}.modalbody{padding:18px;overflow:auto;max-height:calc(92vh - 130px)}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}.coverrow{display:flex;gap:13px;align-items:center}.preview{width:88px;height:118px;background:#e5ded2;border-radius:7px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}.preview img{width:100%;height:100%;object-fit:cover}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
-.detailcover{width:112px;height:155px;object-fit:cover;border-radius:8px;background:#e5ded2}.detailtop{display:flex;gap:15px}.detailtop h3{font:normal 22px Georgia,serif;margin:0 0 6px}.detailmeta{color:var(--muted);font-size:13px}.detailfields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.detailfields div{border-top:1px solid var(--line);padding-top:8px}.detailfields small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.detailfields strong{font-size:14px;font-weight:600}
+.detailcover{width:112px;height:155px;object-fit:cover;border-radius:8px;background:#e5ded2}.detailtop{display:flex;gap:15px}.detailtop h3{font:normal 22px Georgia,serif;margin:0 0 6px}.detailmeta{color:var(--muted);font-size:13px}.detailfields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.isbn-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.isbn-tools input{flex:1;min-width:150px}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.scanbox{background:#17130f;border-radius:12px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+.scanbox video{width:100%;max-height:55vh;object-fit:cover}
+.lookupmsg{font-size:12px;color:var(--muted);margin-top:7px;min-height:18px}
+.scanner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.detailfields div{border-top:1px solid var(--line);padding-top:8px}.detailfields small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.detailfields strong{font-size:14px;font-weight:600}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 10px}
 @media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.cover{height:190px}.formgrid{grid-template-columns:1fr 1fr}.brand h1{font-size:24px}}
 @media(max-width:390px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.cover{height:165px}}
@@ -119,15 +126,15 @@ function refresh(){
  if(!filtered.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div style="font:26px Georgia,serif;margin-bottom:8px">${books.length?'No books match those filters':'Your library is waiting for its first book'}</div><div>${books.length?'Try changing your search or filters.':'Add a book to begin building your collection.'}</div>${books.length?'':'<button style="margin-top:15px" onclick="openForm()">＋ Add your first book</button>'}</div>`;return}
  filtered.forEach(b=>{const card=document.createElement('article');card.className='book';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`View ${b.title}`);card.innerHTML=`<div class="cover">${b.cover?`<img src="${b.cover}" alt="Cover of ${esc(b.title)}">`:`<div class="placeholder">${esc(b.title)}</div>`}</div><div class="bookinfo"><div class="booktitle">${esc(b.title)}</div><div class="author">${esc(b.author||'Author unknown')}</div><span class="tag">${esc(b.bookType||'')}</span><span class="tag status ${b.status==='In Progress'?'progress':''}">${esc(b.status||'Not Read')}</span></div>`;card.onclick=()=>showDetail(b.id);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b.id)}};grid.append(card)});
 }
-function resetForm(){ $('bookForm').reset();coverData=null;$('coverPreview').innerHTML='<span class="placeholder">Cover<br>photo</span>';fillGenres($('bookType').value,'genre');}
+function resetForm(){ $('bookForm').reset();coverData=null;$('isbnLookupInput').value='';$('lookupMessage').textContent='';$('coverPreview').innerHTML='<span class="placeholder">Cover<br>photo</span>';fillGenres($('bookType').value,'genre');}
 function openForm(id=null){
  editingId=id;resetForm();const b=id?books.find(x=>x.id===id):null;$('formTitle').textContent=b?'Edit book':'Add a book';
- if(b){$('title').value=b.title||'';$('author').value=b.author||'';$('format').value=b.format||'Hardback';$('bookType').value=b.bookType||'Fiction';fillGenres(b.bookType||'Fiction','genre',b.genre);$('status').value=b.status||'Not Read';$('dateStarted').value=b.dateStarted||'';$('dateFinished').value=b.dateFinished||'';$('room').value=b.room||'';$('bookcase').value=b.bookcase||'';$('shelf').value=b.shelf||'';$('customLocation').value=b.customLocation||'';$('notes').value=b.notes||'';coverData=b.cover||null;if(coverData)$('coverPreview').innerHTML=`<img src="${coverData}" alt="Cover preview">`}
+ if(b){$('title').value=b.title||'';$('author').value=b.author||'';$('isbn').value=b.isbn||'';$('publisher').value=b.publisher||'';$('publicationDate').value=b.publicationDate||'';$('description').value=b.description||'';$('isbnLookupInput').value=b.isbn||'';$('format').value=b.format||'Hardback';$('bookType').value=b.bookType||'Fiction';fillGenres(b.bookType||'Fiction','genre',b.genre);$('status').value=b.status||'Not Read';$('dateStarted').value=b.dateStarted||'';$('dateFinished').value=b.dateFinished||'';$('room').value=b.room||'';$('bookcase').value=b.bookcase||'';$('shelf').value=b.shelf||'';$('customLocation').value=b.customLocation||'';$('notes').value=b.notes||'';coverData=b.cover||null;if(coverData)$('coverPreview').innerHTML=`<img src="${coverData}" alt="Cover preview">`}
  $('bookDialog').showModal();
 }
 window.openForm=openForm;
 function showDetail(id){selectedId=id;const b=books.find(x=>x.id===id);if(!b)return;
- $('detailBody').innerHTML=`<div class="detailtop">${b.cover?`<img class="detailcover" src="${b.cover}" alt="Cover of ${esc(b.title)}">`:`<div class="detailcover placeholder">No cover</div>`}<div><h3>${esc(b.title)}</h3><div>${esc(b.author||'Author unknown')}</div><div class="detailmeta">${esc(b.format)} · ${esc(b.bookType)} · ${esc(b.genre||'No genre')}</div><span class="tag status ${b.status==='In Progress'?'progress':''}">${esc(b.status)}</span></div></div><div class="detailfields">${[['Date started',b.dateStarted],['Date finished',b.dateFinished],['Storage location',locationText(b)],['Notes',b.notes||'—']].map(([k,v])=>`<div><small>${k}</small><strong>${esc(v||'—')}</strong></div>`).join('')}</div>`;
+ $('detailBody').innerHTML=`<div class="detailtop">${b.cover?`<img class="detailcover" src="${b.cover}" alt="Cover of ${esc(b.title)}">`:`<div class="detailcover placeholder">No cover</div>`}<div><h3>${esc(b.title)}</h3><div>${esc(b.author||'Author unknown')}</div><div class="detailmeta">${esc(b.format)} · ${esc(b.bookType)} · ${esc(b.genre||'No genre')}</div><span class="tag status ${b.status==='In Progress'?'progress':''}">${esc(b.status)}</span></div></div><div class="detailfields">${[['ISBN',b.isbn],['Publisher',b.publisher],['Publication date',b.publicationDate],['Description',b.description],['Date started',b.dateStarted],['Date finished',b.dateFinished],['Storage location',locationText(b)],['Notes',b.notes||'—']].map(([k,v])=>`<div><small>${k}</small><strong>${esc(v||'—')}</strong></div>`).join('')}</div>`;
  $('detailDialog').showModal();
 }
 $('addTop').onclick=()=>openForm();$('closeForm').onclick=$('cancelForm').onclick=()=> $('bookDialog').close();
@@ -136,7 +143,138 @@ $('editBook').onclick=()=>{const id=selectedId;$('detailDialog').close();openFor
 $('deleteBook').onclick=async()=>{if(confirm('Delete this book from your library? This cannot be undone.')){await removeBook(selectedId);$('detailDialog').close();await reload()}};
 $('bookType').onchange=()=>fillGenres($('bookType').value,'genre');
 $('coverFile').onchange=async e=>{const file=e.target.files[0];if(!file)return; if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});const img=new Image();img.onload=()=>{const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);coverData=c.toDataURL('image/jpeg',.82);$('coverPreview').innerHTML=`<img src="${coverData}" alt="Cover preview">`};img.src=data};
-$('bookForm').onsubmit=async e=>{e.preventDefault();const old=editingId?books.find(x=>x.id===editingId):null;const b={id:editingId||crypto.randomUUID(),title:$('title').value.trim(),author:$('author').value.trim(),format:$('format').value,bookType:$('bookType').value,genre:$('genre').value,status:$('status').value,dateStarted:$('dateStarted').value,dateFinished:$('dateFinished').value,room:$('room').value.trim(),bookcase:$('bookcase').value.trim(),shelf:$('shelf').value.trim(),customLocation:$('customLocation').value.trim(),notes:$('notes').value.trim(),cover:coverData};await saveBook(b);$('bookDialog').close();await reload()};
+$('bookForm').onsubmit=async e=>{e.preventDefault();const old=editingId?books.find(x=>x.id===editingId):null;const b={id:editingId||crypto.randomUUID(),title:$('title').value.trim(),author:$('author').value.trim(),isbn:$('isbn').value.trim(),publisher:$('publisher').value.trim(),publicationDate:$('publicationDate').value.trim(),description:$('description').value.trim(),format:$('format').value,bookType:$('bookType').value,genre:$('genre').value,status:$('status').value,dateStarted:$('dateStarted').value,dateFinished:$('dateFinished').value,room:$('room').value.trim(),bookcase:$('bookcase').value.trim(),shelf:$('shelf').value.trim(),customLocation:$('customLocation').value.trim(),notes:$('notes').value.trim(),cover:coverData};await saveBook(b);$('bookDialog').close();await reload()};
+
+// Version 2: ISBN lookup and barcode scanning.
+let scannerStream = null, scannerFrame = null, scannerActive = false;
+function cleanIsbn(value){
+  let s=String(value||'').replace(/[^0-9Xx]/g,'').toUpperCase();
+  if(s.length===18 && s.startsWith('978')) s=s.slice(0,13);
+  return s;
+}
+function validIsbn(value){
+  const s=cleanIsbn(value);
+  if(/^97[89]\d{10}$/.test(s)){
+    let sum=0;for(let i=0;i<13;i++)sum+=Number(s[i])*(i%2?3:1);
+    return sum%10===0?s:null;
+  }
+  if(/^\d{9}[\dX]$/.test(s)){
+    let sum=0;for(let i=0;i<10;i++)sum+=(s[i]==='X'?10:Number(s[i]))*(10-i);
+    return sum%11===0?s:null;
+  }
+  return null;
+}
+function suggestGenre(subjects, description, title){
+  const text=[...(subjects||[]),description||'',title||''].join(' ').toLowerCase();
+  const rules=[
+    ['Crime / Mystery',/mystery|detective|crime|police|murder/],
+    ['Fantasy',/fantasy|magic|wizard|dragon|mythic/],
+    ['Science Fiction',/science fiction|sci-fi|space opera|dystopia|time travel/],
+    ['Horror',/horror|ghost|vampire|supernatural|haunted/],
+    ['Romance',/romance|love story/],
+    ['Historical Fiction',/historical fiction|historical novel/],
+    ['Thriller',/thriller|suspense|espionage/],
+    ['Adventure',/adventure|exploration|survival/],
+    ['Biography / Autobiography',/biography|autobiography|memoir/],
+    ['History – American',/united states history|american history|u\\.s\\. history/],
+    ['History – European',/european history|british history|french history/],
+    ['History – World',/world history|ancient history|military history/],
+    ['Politics / Government',/politic|government|president|democracy/],
+    ['Religion / Christianity',/christian|bible|theology|religion/],
+    ['Travel',/travel|guidebook|journey|travel writing/],
+    ['Architecture',/architecture|architectural/],
+    ['Art & Photography',/photograph|painting|art history/],
+    ['Science',/science|physics|biology|chemistry/],
+    ['Urban Planning',/urban planning|city planning|urbanism/],
+    ['Self-Improvement',/self-help|self improvement|personal development/]
+  ];
+  for(const [genre,pattern] of rules) if(pattern.test(text)) return genre;
+  return null;
+}
+async function lookupIsbn(raw){
+  const isbn=validIsbn(raw);
+  if(!isbn){$('lookupMessage').textContent='Please enter a valid ISBN-10 or ISBN-13.';return}
+  $('lookupMessage').textContent='Searching Open Library…';
+  $('isbnLookupInput').value=isbn;$('isbn').value=isbn;
+  try{
+    const url='https://openlibrary.org/api/books?bibkeys='+encodeURIComponent('ISBN:'+isbn)+'&jscmd=data&format=json';
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('The book database could not be reached.');
+    const data=await response.json(),book=data['ISBN:'+isbn];
+    if(!book){$('lookupMessage').textContent='No matching book was found. You can enter the details manually.';return}
+    if(book.title)$('title').value=book.title;
+    if(Array.isArray(book.authors)&&book.authors.length)$('author').value=book.authors.map(a=>a.name).filter(Boolean).join(', ');
+    if(Array.isArray(book.publishers)&&book.publishers.length)$('publisher').value=book.publishers.map(p=>p.name).filter(Boolean).join(', ');
+    if(book.publish_date)$('publicationDate').value=book.publish_date;
+    let desc=book.notes;
+    if(desc&&typeof desc==='object')desc=desc.value||'';
+    if(!desc&&book.description)desc=typeof book.description==='string'?book.description:(book.description.value||'');
+    if(desc)$('description').value=desc;
+    if(book.cover&&(book.cover.large||book.cover.medium||book.cover.small)){
+      const coverUrl=book.cover.large||book.cover.medium||book.cover.small;
+      coverData=coverUrl;
+      try{
+        const imgResponse=await fetch(coverUrl);
+        if(imgResponse.ok){
+          const blob=await imgResponse.blob();
+          const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
+          coverData=dataUrl;
+        }
+      }catch(_){}
+      $('coverPreview').innerHTML=`<img src="${coverData}" alt="Cover preview">`;
+    }
+    const subjects=(book.subjects||[]).map(s=>s.name||'');
+    const suggestion=suggestGenre(subjects,typeof desc==='string'?desc:'',book.title||'');
+    if(suggestion){
+      const fictionGenres=genres.Fiction;
+      const isFiction=fictionGenres.includes(suggestion);
+      $('bookType').value=isFiction?'Fiction':'Nonfiction';
+      fillGenres($('bookType').value,'genre',suggestion);
+      if($('genre').value!==suggestion)fillGenres($('bookType').value,'genre');
+      $('lookupMessage').textContent='Book information found. Suggested genre: '+suggestion+'. Please review before saving.';
+    }else{
+      $('lookupMessage').textContent='Book information found. No confident genre suggestion; please choose one.';
+    }
+  }catch(err){
+    $('lookupMessage').textContent=(err&&err.message?err.message:'Lookup failed.')+' You can enter the details manually.';
+  }
+}
+$('lookupIsbnBtn').onclick=()=>lookupIsbn($('isbnLookupInput').value);
+$('isbnLookupInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupIsbn(e.target.value)}});
+$('scanIsbnBtn').onclick=async()=>{
+  $('scannerDialog').showModal();$('scannerMessage').textContent='Requesting camera access…';
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera scanning is unavailable here. Enter the ISBN manually.');
+    if(!('BarcodeDetector' in window))throw new Error('This browser does not support built-in barcode scanning. Enter the ISBN manually and tap Look up.');
+    scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const video=$('scannerVideo');video.srcObject=scannerStream;await video.play();scannerActive=true;
+    let detector;
+    try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']})}catch(_){detector=new BarcodeDetector()}
+    $('scannerMessage').textContent='Camera ready. Point it at the ISBN barcode.';
+    const scan=async()=>{
+      if(!scannerActive)return;
+      try{
+        const codes=await detector.detect(video);
+        for(const code of codes){
+          const candidate=cleanIsbn(code.rawValue);
+          if(validIsbn(candidate)){
+            stopScanner();$('scannerDialog').close();$('isbnLookupInput').value=candidate;await lookupIsbn(candidate);return;
+          }
+        }
+      }catch(_){}
+      scannerFrame=requestAnimationFrame(scan);
+    };scan();
+  }catch(err){$('scannerMessage').textContent=err.message||'Could not start camera. Please enter the ISBN manually.'}
+};
+function stopScanner(){
+  scannerActive=false;if(scannerFrame)cancelAnimationFrame(scannerFrame);scannerFrame=null;
+  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null}
+  $('scannerVideo').srcObject=null;
+}
+$('closeScanner').onclick=()=>{stopScanner();$('scannerDialog').close()};
+$('manualScannerEntry').onclick=()=>{stopScanner();$('scannerDialog').close();$('isbnLookupInput').focus()};
+$('scannerDialog').addEventListener('close',stopScanner);
+
 async function reload(){books=await allBooks();refresh()}
 ['search','typeFilter','genreFilter','statusFilter','formatFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',refresh));
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'My Home Library',version:1,exportedAt:new Date().toISOString(),books},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-home-library-backup.json';a.click();URL.revokeObjectURL(a.href)};
